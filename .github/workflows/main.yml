@@ -1,4 +1,3 @@
-
 name: Build FB Group Manager
 
 on:
@@ -20,10 +19,24 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bash curl sudo fakeroot git perl unzip build-essential libtinfo6 libio-compress-lzma-perl dpkg-dev
 
-      - name: Install Theos
+      - name: Install Theos and iOS toolchain
         run: |
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
-          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          export THEOS="$RUNNER_TEMP/theos"
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/toolchain"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-$(uname -m).tar.xz" \
+            --output "$RUNNER_TEMP/ios-toolchain.tar.xz"
+          tar -xJf "$RUNNER_TEMP/ios-toolchain.tar.xz" -C "$THEOS/toolchain"
+          "$THEOS/toolchain/linux/iphone/bin/clang" --version
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+
+      - name: Install patched iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/theos-sdks"
+          git -C "$RUNNER_TEMP/theos-sdks" sparse-checkout set iPhoneOS14.5.sdk
+          test -d "$RUNNER_TEMP/theos-sdks/iPhoneOS14.5.sdk/System/Library/Frameworks/UIKit.framework"
+          ln -s "$RUNNER_TEMP/theos-sdks/iPhoneOS14.5.sdk" "$THEOS/sdks/iPhoneOS14.5.sdk"
 
       - name: Build package
         run: |
