@@ -1,28 +1,18 @@
-# FB Group Manager 0.4.0 — ComponentKit / Accessibility diagnostic
+# FBGroupManager 0.5.0 — Window-level diagnostic overlay
 
-Target configuration: Facebook 564.0.0, iOS 16.5, Dopamine Rootless / ElleKit.
+Target: Facebook iOS app (`com.facebook.Facebook`), Theos rootless / ElleKit.
 
-## Changes from 0.3.0
-- Expands the runtime report budget and traversal depth.
-- Traverses UIKit subviews and public `UIAccessibilityContainer` children.
-- Captures accessibility labels, values, identifiers, frames, and visible `UICollectionView` cell/index metadata when present.
-- Adds visible collection-view section/item counts and content size.
-- Prevents adding a second GM button to the same visible window.
-- Keeps the tool diagnostic only: it does not select groups, press Save, or publish.
+## Why 0.5.0
+The group picker is presented as a modal inside the composer. Previous builds attached the GM button to a detected view controller, so it could be absent or attached to the wrong layer. This build hooks `UIWindow layoutSubviews`, detects a composer in the root/presented controller hierarchy, and places one GM button directly on the app window. It brings the button to the front after window layout, so it remains reachable over the picker sheet.
 
-## Important limitation
-Facebook's `CKCollectionView` is a ComponentKit view. The report can only expose data made available through its public UIKit view and accessibility interfaces. It does not inspect private ComponentKit internals, infer hidden group IDs, or invoke Facebook's private selection callbacks. If group rows are not exposed through accessibility, a further runtime capture from the actual row interaction will be needed.
+## GM action
+Copies a bounded report of the active `UIWindow` view hierarchy, including visible UIKit labels, accessibility metadata, buttons, and collection-view visible cell/index metadata.
+
+## Safety / limitations
+- Diagnostic only. Does not select groups, invoke Facebook private APIs, press Save, or publish.
+- Uses public UIKit APIs. Facebook's ComponentKit may not expose group IDs or checkbox state through UIKit/accessibility; if not exposed, report will show the visible host structure only.
+- The overlay is enabled only while a composer controller is present in the Facebook controller hierarchy.
+- Device testing is still pending.
 
 ## Build
-GitHub Actions: run `Build FB Group Manager` and download artifact `FBGroupManager-deb`.
-
-Manual:
-```sh
-make clean package FINALPACKAGE=1
-```
-
-## Test
-1. Install 0.4.0 and restart Facebook.
-2. Open the exact “Thêm nhóm” picker.
-3. Tap GM once and paste the complete report into ChatGPT.
-4. Include the lines beginning `AX`, any group names, and the `Remaining node budget` line.
+Run `Build FB Group Manager` in GitHub Actions and download the `FBGroupManager-deb` artifact. Manual: `make clean package FINALPACKAGE=1`.
