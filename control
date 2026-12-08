@@ -1,8 +1,8 @@
 Package: com.local.fbgroupmanager
 Name: FB Group Manager
-Version: 0.2.0
+Version: 0.3.0
 Architecture: iphoneos-arm
-Description: Runtime diagnostic build for Facebook group picker.
+Description: Group picker detection and runtime diagnostic build.
 Maintainer: Local
 Author: Local
 Section: Tweaks
