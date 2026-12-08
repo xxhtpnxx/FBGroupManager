@@ -9,26 +9,24 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-24.04
+
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install ldid
-        run: brew install ldid
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bash curl sudo fakeroot git perl unzip build-essential libtinfo6 libio-compress-lzma-perl dpkg-dev
 
       - name: Install Theos
         run: |
-          git clone --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
-          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
-      - name: Install SDK
+      - name: Build package
         run: |
-          git clone https://github.com/theos/sdks.git "$GITHUB_WORKSPACE/theos/sdks"
-
-      - name: Build
-        run: |
-          export THEOS="$GITHUB_WORKSPACE/theos"
           make clean package FINALPACKAGE=1
 
       - name: Upload DEB
